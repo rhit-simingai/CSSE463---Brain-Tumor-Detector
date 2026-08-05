@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "generated": null,
+  "note": "Retrieval dates and archive hashes are filled in by tools/fetch_cheng.m and tools/verify_index.m. Do not hand-edit those fields.",
+
+  "cheng": {
+    "name": "Brain tumor dataset (Cheng et al.)",
+    "role": "stage 2 typer: meningioma / glioma / pituitary",
+    "doi": "10.6084/m9.figshare.1512427.v5",
+    "landing": "https://figshare.com/articles/dataset/brain_tumor_dataset/1512427",
+    "api": "https://api.figshare.com/v2/articles/1512427/files",
+    "citation": "Cheng J, et al. Enhanced Performance of Brain Tumor Classification via Tumor Region Augmentation and Partition. PLoS ONE 10(10): e0140381, 2015.",
+    "license": "CC BY 4.0",
+    "redistributable": true,
+    "fixtures_allowed": true,
+    "expected_files": 3064,
+    "expected_patients": 233,
+    "modality": "T1-weighted contrast-enhanced",
+    "format": ".mat (struct cjdata)",
+    "retrieved": null,
+    "archive_sha256": {}
+  },
+
+  "brats": {
+    "name": "BraTS 2023 adult glioma (GLI) training set",
+    "role": "stage 1 detector: tumor vs tumor-free slices, same patients",
+    "synapse_id": "syn51156910",
+    "landing": "https://www.synapse.org/brats2023",
+    "citation": "Baid U, et al. The RSNA-ASNR-MICCAI BraTS 2021 Benchmark. arXiv:2107.02314. See also Menze et al. IEEE TMI 34(10), 2015; Bakas et al. Sci Data 4:170117, 2017.",
+    "license": "BraTS challenge data terms (registration required)",
+    "redistributable": false,
+    "fixtures_allowed": false,
+    "fixtures_note": "Redistribution is not permitted. tools/make_fixtures.m generates synthetic NIfTI phantoms to exercise the loader instead.",
+    "case_pattern": "BraTS-GLI-<5 digits>-<3 digits>",
+    "patient_rule": "Strip the trailing timepoint. Two folders sharing a case ID are ONE patient and must share a fold.",
+    "modality": "t1n, t1c, t2w, t2f + seg",
+    "format": ".nii.gz, skull-stripped, SRI24-registered, 1mm isotropic, 240x240x155",
+    "retrieved": null,
+    "archive_sha256": {}
+  },
+
+  "buda": {
+    "name": "LGG MRI segmentation (Buda et al.)",
+    "role": "cross-source partner for detector evaluation (E3)",
+    "landing": "https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation",
+    "citation": "Buda M, Saha A, Mazurowski MA. Association of genomic subtypes of lower-grade gliomas with shape features automatically extracted by a deep learning algorithm. Computers in Biology and Medicine 109, 2019.",
+    "license": "CC BY-NC-SA 4.0",
+    "redistributable": true,
+    "fixtures_allowed": false,
+    "license_note": "NonCommercial conflicts with the MIT code license and ShareAlike would propagate to any derivative committed here. Buda-derived images, crops, and cached arrays must stay out of the repo. Manifest rows (paths, hashes, scalar statistics) are metadata, not adapted material, and are safe to commit.",
+    "expected_patients": 110,
+    "institutions": 5,
+    "modality": "pre-contrast / FLAIR / post-contrast, FLAIR-abnormality masks",
+    "format": ".tif, 256x256x3",
+    "retrieved": null,
+    "archive_sha256": {}
+  }
+}
