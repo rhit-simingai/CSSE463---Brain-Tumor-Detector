@@ -1,0 +1,14 @@
+* text=auto
+
+# Manifests must stay LF so Windows and the Linux GPU server produce
+# byte-identical files. Without this, every commit churns 11k lines.
+*.csv    text eol=lf
+*.json   text eol=lf
+*.m      text eol=lf
+*.sha256 text eol=lf
+
+# Fixtures are binary.
+*.mat    binary
+*.tif    binary
+*.nii    binary
+*.nii.gz binary

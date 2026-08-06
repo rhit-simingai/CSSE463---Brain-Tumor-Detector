@@ -1,10 +1,4 @@
 function setup()
-%SETUP Put the repo on the MATLAB path and validate the local data config.
-%   Run once per MATLAB session from the repo root:  setup
-%   Creates config/paths.json from the template on first run and tells you
-%   what to edit. Not supposed to interact with data but future refactoring
-%   may change this
-
 here = fileparts(mfilename("fullpath"));
 addpath(here);
 addpath(fullfile(here, "tools"));

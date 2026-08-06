@@ -1,12 +1,4 @@
 function ok = verify_index(opts)
-%VERIFY_INDEX Check that local data matches the committed manifests.
-%   ok = verify_index()
-%   ok = verify_index(Sources="cheng", Full=true)
-%   Fast mode checks that every file referenced by the manifest exists.
-%   Full mode also rehashes files that carry a sha256 in the manifest,
-%   which catches 1. partial downloads and 2. corruption.
-% We can use this to check if each team member has correct data
-
 arguments
     opts.Sources (1,:) string  = ["cheng" "brats"]
     opts.Full    (1,1) logical = false
@@ -49,7 +41,6 @@ for s = opts.Sources
         fprintf("[%s] hashed %d files, %d mismatches\n", s, numel(has), bad);
     end
 
-    % fold invariant
     if ismember("fold", string(T.Properties.VariableNames))
         g = groupsummary(T, "patient", "nunique", "fold");
         leak = g(g.nunique_fold > 1, :);

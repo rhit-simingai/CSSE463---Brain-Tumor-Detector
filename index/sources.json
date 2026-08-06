@@ -2,7 +2,6 @@
   "schema": 1,
   "generated": null,
   "note": "Retrieval dates and archive hashes are filled in by tools/fetch_cheng.m and tools/verify_index.m. Do not hand-edit those fields.",
-
   "cheng": {
     "name": "Brain tumor dataset (Cheng et al.)",
     "role": "stage 2 typer: meningioma / glioma / pituitary",
@@ -20,10 +19,9 @@
     "retrieved": null,
     "archive_sha256": {}
   },
-
   "brats": {
     "name": "BraTS 2023 adult glioma (GLI) training set",
-    "role": "stage 1 detector: tumor vs tumor-free slices, same patients",
+    "role": "OPTIONAL. External test cohort, inference only. Not in the default source list.",
     "synapse_id": "syn51156910",
     "landing": "https://www.synapse.org/brats2023",
     "citation": "Baid U, et al. The RSNA-ASNR-MICCAI BraTS 2021 Benchmark. arXiv:2107.02314. See also Menze et al. IEEE TMI 34(10), 2015; Bakas et al. Sci Data 4:170117, 2017.",
@@ -36,23 +34,26 @@
     "modality": "t1n, t1c, t2w, t2f + seg",
     "format": ".nii.gz, skull-stripped, SRI24-registered, 1mm isotropic, 240x240x155",
     "retrieved": null,
-    "archive_sha256": {}
+    "archive_sha256": {},
+    "status_note": "Dropped as the stage-1 training source for compute reasons: ~25k slices is a ~20 hour CPU fine-tune against ~2-3 hours on Buda. The loader is retained. Inference-only external validation stays cheap on CPU, so this can be added late without redoing anything."
   },
-
   "buda": {
     "name": "LGG MRI segmentation (Buda et al.)",
-    "role": "cross-source partner for detector evaluation (E3)",
+    "role": "PRIMARY stage-1 detector training source: tumour vs clean slices, same patients",
     "landing": "https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation",
     "citation": "Buda M, Saha A, Mazurowski MA. Association of genomic subtypes of lower-grade gliomas with shape features automatically extracted by a deep learning algorithm. Computers in Biology and Medicine 109, 2019.",
     "license": "CC BY-NC-SA 4.0",
     "redistributable": true,
     "fixtures_allowed": false,
-    "license_note": "NonCommercial conflicts with the MIT code license and ShareAlike would propagate to any derivative committed here. Buda-derived images, crops, and cached arrays must stay out of the repo. Manifest rows (paths, hashes, scalar statistics) are metadata, not adapted material, and are safe to commit.",
+    "license_note": "CC BY-NC-SA 4.0. NonCommercial is irrelevant to coursework. ShareAlike is the live question now that this is the primary training source: it is unsettled whether trained weights count as adapted material. Images, crops and cached arrays stay out of the repo. If weights are committed, licence them CC BY-NC-SA rather than MIT and say so. Manifest rows are metadata, not adapted material.",
     "expected_patients": 110,
     "institutions": 5,
     "modality": "pre-contrast / FLAIR / post-contrast, FLAIR-abnormality masks",
     "format": ".tif, 256x256x3",
     "retrieved": null,
-    "archive_sha256": {}
+    "archive_sha256": {},
+    "channel": "1 pre-contrast, 2 FLAIR (default), 3 post-contrast",
+    "modality_note": "Masks are FLAIR abnormality and the cohort is LOW-GRADE glioma, which enhances little on post-gadolinium T1. Training uses channel 2 so the mask matches the sequence it was drawn on. Consequence: E3 (detector applied to Cheng, which is T1CE) measures detection plus source shift plus sequence shift together, and is a lower bound rather than a clean generalisation estimate.",
+    "institutions_detail": "Five TCGA tissue source sites, parsed from folder names into the `institution` column. Supports leave-one-institution-out on top of leave-one-patient-out."
   }
 }

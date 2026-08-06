@@ -1,0 +1,26 @@
+# ---- Data. Never commit. -----------------------------------------------
+data/
+!data/.gitkeep
+
+# ---- Run artifacts ------------------------------------------------------
+runs/
+!runs/.gitkeep
+
+# ---- Preprocessed cache (hash is committed in index/, array is not) -----
+cache/
+*.cache.mat
+
+# ---- Per-machine config -------------------------------------------------
+config/paths.json
+
+# ---- MATLAB junk --------------------------------------------------------
+*.asv
+*.m~
+*.mex*
+slprj/
+codegen/
+
+# ---- OS ------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini

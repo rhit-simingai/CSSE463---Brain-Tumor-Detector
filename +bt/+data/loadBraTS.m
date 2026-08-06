@@ -1,27 +1,4 @@
 function T = loadBraTS(opts)
-%LOADBRATS Build manifest rows for the BraTS adult glioma training set.
-%
-%   T = bt.data.loadBraTS()
-%   T = bt.data.loadBraTS(MaxCases=300, MinBrainFrac=0.05)
-%
-%   One row per axial slice that contains enough brain. Class is `glioma`
-%   where the segmentation has any tumour voxel and `none` otherwise.
-%
-%   PATIENT IDENTITY. Case folders are BraTS-GLI-<5 digits>-<3 digits>,
-%   where the trailing group is a TIMEPOINT, not a separate subject. Two
-%   folders sharing the 5-digit id are the same patient and must share a
-%   fold. The timepoint is stripped here so groupedPartition sees one id.
-%
-%   MaxCases exists because 1251 cases x ~110 usable slices is ~138k
-%   manifest rows and a ~20 MB CSV, which stops being reviewable in a pull
-%   request. 300 cases is ample for this project and keeps the index
-%   around 5 MB. Cases are selected by sorted id, not at random, so the
-%   subset is reproducible without storing a seed.
-%
-%   Only the TRAINING split carries public segmentation labels. Challenge
-%   validation ground truth is withheld and test data is never released,
-%   so point Root at the training directory.
-
 arguments
     opts.Root         (1,1) string  = bt.io.dataRoot("brats")
     opts.MaxCases     (1,1) double  = 300
@@ -66,8 +43,6 @@ for i = 1:numel(names)
     img = niftiread(imgPath);
     nz  = size(seg, 3);
 
-    % BraTS is skull-stripped, so background is exactly zero. No need to
-    % run brainMask here, which keeps this loop cheap.
     brainCount = squeeze(sum(sum(img > 0, 1), 2));
     tumorCount = squeeze(sum(sum(seg > 0, 1), 2));
 
@@ -76,7 +51,6 @@ for i = 1:numel(names)
 
     keep = find(bFrac >= opts.MinBrainFrac);
     if isempty(keep), continue; end
-
     m = numel(keep);
     tok = regexp(cname, "^(BraTS-GLI-\d{5})-(\d{3})$", "tokens", "once");
     if isempty(tok)
@@ -92,6 +66,7 @@ for i = 1:numel(names)
     t.source    = repmat(categorical("brats"), m, 1);
     t.relpath   = repmat(fullfile(cname, cname + "-" + opts.Modality + ".nii.gz"), m, 1);
     t.patient   = repmat("brats_" + tok{1}, m, 1);
+    t.institution = repmat("brats_multi", m, 1);
     t.key       = double(keep);
     t.class     = categorical(classStr, bt.data.classNames());
     t.plane     = repmat(categorical("axial", bt.data.planeNames()), m, 1);

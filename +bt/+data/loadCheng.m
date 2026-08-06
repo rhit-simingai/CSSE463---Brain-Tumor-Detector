@@ -1,21 +1,4 @@
 function T = loadCheng(opts)
-%LOADCHENG Build manifest rows for the Cheng / figshare brain tumor dataset.
-%
-%   T = bt.data.loadCheng()
-%   T = bt.data.loadCheng(Root="...", Hash=true)
-%
-%   Each .mat holds a struct `cjdata` with fields:
-%     label        1 = meningioma, 2 = glioma, 3 = pituitary
-%     PID          patient id (char)
-%     image        512x512 uint16, T1-weighted contrast-enhanced
-%     tumorBorder  [y1 x1 y2 x2 ...] traced boundary
-%     tumorMask    binary mask 
-%
-%   `plane` is NOT recorded per file. The dataset is roughly a third each
-%   axial, coronal and sagittal, but the field does not exist in cjdata,
-%   so it is emitted as "unknown". Fold stratification by plane is
-%   therefore not possible for this dataset without hand labeling.
-
 arguments
     opts.Root (1,1) string = bt.io.dataRoot("cheng")
     opts.Hash (1,1) logical = false
@@ -28,7 +11,7 @@ end
 
 files = dir(fullfile(root, "**", "*.mat"));
 files = files(~[files.isdir]);
-files = files(~strcmpi({files.name}, "cvind.mat"));   % CV indices, not data
+files = files(~strcmpi({files.name}, "cvind.mat"));
 
 if isempty(files)
     error("bt:data:emptyRoot", "No .mat files under %s", root);
@@ -62,7 +45,7 @@ for i = 1:n
         tm = logical(cj.tumorMask);
     else
         b  = double(cj.tumorBorder(:));
-        yx = reshape(b, 2, []);            % row 1 = y, row 2 = x
+        yx = reshape(b, 2, []);
         tm = poly2mask(yx(2,:), yx(1,:), h, w);
     end
 
@@ -89,7 +72,8 @@ T = table();
 T.source    = repmat(categorical("cheng"), n, 1);
 T.relpath   = relpath;
 T.patient   = patient;
-T.key       = nan(n, 1);            % single-slice files
+T.institution = repmat("nanfang_tianjin", n, 1);
+T.key       = nan(n, 1);
 T.class     = categorical(classStr, bt.data.classNames());
 T.plane     = repmat(categorical("unknown", bt.data.planeNames()), n, 1);
 T.sliceIdx  = nan(n, 1);

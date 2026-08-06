@@ -1,19 +1,4 @@
 function fetch_cheng(opts)
-%FETCH_CHENG Download and verify the Cheng figshare dataset.
-%
-%   fetch_cheng
-%   fetch_cheng(Dest="D:/data/brain/cheng", Unzip=true)
-%
-%   Enumerates the article's files through the figshare public API rather
-%   than hard-coding ndownloader ids, which change between versions. Each
-%   archive is checked against the repository's own supplied_md5 before
-%   unzipping, so a truncated download immediately fails
-%
-%   The article is split into four ~200 MB zips because of a per-file size
-%   limit on figshare, we need all four and should be able to do it in one
-%   go
-%
-%   CC BY 4.0. Cite: Cheng J, et al. PLoS ONE 10(10): e0140381, 2015.
 arguments
     opts.Dest    (1,1) string  = bt.io.dataRoot("cheng")
     opts.Article (1,1) string  = "1512427"
@@ -39,7 +24,6 @@ hashes = struct();
 for i = 1:numel(files)
     f = files(i);
     if iscell(f), f = f{1}; end
-
     name = string(f.name);
     dst  = fullfile(dest, name);
 
@@ -73,7 +57,6 @@ for i = 1:numel(files)
     end
 end
 
-% ---- record provenance in index/sources.json ---------------------------
 sp  = fullfile(bt.io.repoRoot(), "index", "sources.json");
 src = jsondecode(fileread(sp));
 src.cheng.retrieved      = string(datetime("now", Format="yyyy-MM-dd"));

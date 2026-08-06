@@ -1,0 +1,7 @@
+{
+  "cheng": "C:/mldata/brain/cheng",
+  "buda":  "C:/mldata/brain/lgg-mri-segmentation/kaggle_3m",
+  "brats": "C:/mldata/brain/brats-unused",
+  "cache": "C:/mldata/_cache",
+  "runs":  "C:/mldata/_runs"
+}
