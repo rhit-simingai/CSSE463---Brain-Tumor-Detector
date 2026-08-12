@@ -25,6 +25,7 @@ patient   = strings(n, 1);
 classStr  = strings(n, 1);
 tumorFrac = zeros(n, 1);
 brainFrac = zeros(n, 1);
+brainPix  = zeros(n, 1);
 rows      = zeros(n, 1);
 cols      = zeros(n, 1);
 sha       = strings(n, 1);
@@ -51,11 +52,17 @@ for i = 1:n
 
     bm = bt.prep.brainMask(img);
 
-    relpath(i)   = string(erase(fp, root + filesep));
+    rp = erase(string(fp), root + filesep);
+    if strlength(rp) == strlength(fp)
+        rp = erase(string(fp), replace(root, "/", filesep) + filesep);
+    end
+    relpath(i) = replace(rp, "\", "/");
+
     patient(i)   = "cheng_" + string(cj.PID);
     classStr(i)  = labelNames(double(cj.label));
-    tumorFrac(i) = nnz(tm & bm) / max(nnz(bm), 1);
-    brainFrac(i) = nnz(bm) / numel(bm);
+    brainPix(i)  = nnz(bm);
+    tumorFrac(i) = nnz(tm & bm) / max(brainPix(i), 1);
+    brainFrac(i) = brainPix(i) / numel(bm);
     rows(i)      = h;
     cols(i)      = w;
 
@@ -69,21 +76,22 @@ for i = 1:n
 end
 
 T = table();
-T.source    = repmat(categorical("cheng"), n, 1);
-T.relpath   = relpath;
-T.patient   = patient;
-T.institution = repmat("nanfang_tianjin", n, 1);
-T.key       = nan(n, 1);
-T.class     = categorical(classStr, bt.data.classNames());
-T.plane     = repmat(categorical("unknown", bt.data.planeNames()), n, 1);
-T.sliceIdx  = nan(n, 1);
-T.nSlices   = nan(n, 1);
-T.relPos    = nan(n, 1);
-T.tumorFrac = tumorFrac;
-T.brainFrac = brainFrac;
-T.rows      = rows;
-T.cols      = cols;
-T.sha256    = sha;
+T.source      = repmat(categorical("cheng"), n, 1);
+T.relpath     = relpath;
+T.patient     = patient;
+T.institution = repmat(categorical("nanfang_tianjin"), n, 1);
+T.key         = nan(n, 1);
+T.class       = categorical(classStr, bt.data.classNames());
+T.plane       = repmat(categorical("unknown", bt.data.planeNames()), n, 1);
+T.sliceIdx    = nan(n, 1);
+T.nSlices     = nan(n, 1);
+T.relPos      = nan(n, 1);
+T.tumorFrac   = tumorFrac;
+T.brainFrac   = brainFrac;
+T.brainPix    = brainPix;
+T.rows        = rows;
+T.cols        = cols;
+T.sha256      = sha;
 
 fprintf("loadCheng: %d slices, %d patients.\n", n, numel(unique(patient)));
 end

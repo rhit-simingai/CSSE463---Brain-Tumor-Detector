@@ -45,7 +45,8 @@ meta = struct( ...
 if opts.Uint8
     c   = opts.ClipSigma;
     out = min(max(out, -c), c);
-    out = uint8(round((out + c) / (2*c) * 255));
-    meta.unpack = sprintf("double(x)/255*%g - %g", 2*c, c);
+    out = uint8(1 + round((out + c) / (2*c) * 254));
+    out(~bw) = 0;
+    meta.unpack = sprintf("(double(x)-1)/254*%g - %g, 0 = background", 2*c, c);
 end
 end

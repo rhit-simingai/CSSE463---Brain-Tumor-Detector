@@ -18,6 +18,9 @@ cfg.matchRatio  = 1.0;
 cfg.guardSlices = 2;
 
 cfg.minBrain    = 0.05;
+cfg.minBrainPix = 3000;
+cfg.minRelBrain = 0.35;
+cfg.maxTumorFrac = 0.30;
 
 cfg.budaChannel = 2;
 

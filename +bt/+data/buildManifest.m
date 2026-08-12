@@ -42,7 +42,9 @@ T = vertcat(parts{:});
 T = sortrows(T, ["source" "patient" "key" "relpath"]);
 
 if opts.Write
-    folds = unique(T(:, ["source" "patient" "fold"]), "rows");
+   folds = table(string(T.source), string(T.patient), T.fold, ...
+                  VariableNames=["source" "patient" "fold"]);
+    folds = unique(folds, "rows");
     folds = sortrows(folds, ["source" "patient"]);
     fp = fullfile(idxDir, sprintf("folds_v%d.csv", opts.Version));
     if isfile(fp)

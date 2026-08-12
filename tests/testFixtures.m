@@ -17,8 +17,9 @@ T = bt.data.loadBuda(Root=fx);
 tc.verifyGreaterThan(height(T), 0);
 tc.verifyTrue(all(startsWith(T.patient, "buda_")));
 
-tc.verifyGreaterThan(numel(unique(T.institution)), 1);
-tc.verifyTrue(all(strlength(T.institution) == 2));
+sites = string(T.institution);
+tc.verifyGreaterThan(numel(unique(sites)), 1);
+tc.verifyTrue(all(strlength(sites) == 2));
 
 tc.verifyTrue(any(T.class == "glioma"));
 tc.verifyTrue(any(T.class == "none"));

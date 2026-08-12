@@ -25,6 +25,7 @@ for i = 1:numel(d)
     tifs  = dir(fullfile(root, pname, "*.tif"));
     tifs  = tifs(~contains({tifs.name}, "_mask"));
     if isempty(tifs), continue; end
+
     names = string({tifs.name}');
     num   = cellfun(@(c) str2double(c{1}), ...
                     regexp(names, "_(\d+)\.tif$", "tokens", "once"));
@@ -34,6 +35,7 @@ for i = 1:numel(d)
     m = numel(names);
     tFrac = zeros(m, 1);
     bFrac = zeros(m, 1);
+    bPix  = zeros(m, 1);
 
     for j = 1:m
         img = imread(fullfile(root, pname, names(j)));
@@ -47,8 +49,9 @@ for i = 1:numel(d)
         end
 
         bm = bt.prep.brainMask(ch);
-        bFrac(j) = nnz(bm) / numel(bm);
-        tFrac(j) = nnz(tm & bm) / max(nnz(bm), 1);
+        bPix(j)  = nnz(bm);
+        bFrac(j) = bPix(j) / numel(bm);
+        tFrac(j) = nnz(tm & bm) / max(bPix(j), 1);
     end
 
     classStr = repmat("none", m, 1);
@@ -65,7 +68,7 @@ for i = 1:numel(d)
     t.source      = repmat(categorical("buda"), m, 1);
     t.relpath     = fullfile(pname, names);
     t.patient     = repmat("buda_" + pname, m, 1);
-    t.institution = repmat(site, m, 1);
+    t.institution = repmat(categorical(site), m, 1);
     t.key         = repmat(opts.Channel, m, 1);
     t.class       = categorical(classStr, bt.data.classNames());
     t.plane       = repmat(categorical("axial", bt.data.planeNames()), m, 1);
@@ -74,6 +77,7 @@ for i = 1:numel(d)
     t.relPos      = (1:m)' / double(m);
     t.tumorFrac   = tFrac;
     t.brainFrac   = bFrac;
+    t.brainPix    = bPix;
     t.rows        = repmat(256, m, 1);
     t.cols        = repmat(256, m, 1);
     t.sha256      = strings(m, 1);

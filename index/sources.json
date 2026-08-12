@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": null,
+  "generated": [],
   "note": "Retrieval dates and archive hashes are filled in by tools/fetch_cheng.m and tools/verify_index.m. Do not hand-edit those fields.",
   "cheng": {
     "name": "Brain tumor dataset (Cheng et al.)",
@@ -16,8 +16,15 @@
     "expected_patients": 233,
     "modality": "T1-weighted contrast-enhanced",
     "format": ".mat (struct cjdata)",
-    "retrieved": null,
-    "archive_sha256": {}
+    "retrieved": "2026-08-11",
+    "archive_sha256": {
+      "brainTumorDataPublic_1_766_zip": "cdac0a7f4152cb34dd79b13543da96c37a6928ad8cb823e2662150b1a73ade54",
+      "brainTumorDataPublic_1533_2298_zip": "612d9f506c55c54db5f2f38b6d50741ef97a6d7c32b3e1be76e789674a97aefb",
+      "brainTumorDataPublic_767_1532_zip": "d18e896d14f7af791cdd3d9b9342f9f974742a06132effde5a5219209862b4ce",
+      "brainTumorDataPublic_2299_3064_zip": "9a673c55d139133cfbc57097bf155b5ac9f33684ee97f40bf2afba332d416a3a",
+      "cvind_mat": "b4310122ee77e08cab74332c11d77ee4c34754fbcd9d5376cbbb88f7debbd5e8",
+      "README2024_txt": "1fcb55d9dbc5c9b4d650e53fa8e606af356f0eefd3df32c04a2aaff1d237aa95"
+    }
   },
   "brats": {
     "name": "BraTS 2023 adult glioma (GLI) training set",
@@ -33,7 +40,7 @@
     "patient_rule": "Strip the trailing timepoint. Two folders sharing a case ID are ONE patient and must share a fold.",
     "modality": "t1n, t1c, t2w, t2f + seg",
     "format": ".nii.gz, skull-stripped, SRI24-registered, 1mm isotropic, 240x240x155",
-    "retrieved": null,
+    "retrieved": [],
     "archive_sha256": {},
     "status_note": "Dropped as the stage-1 training source for compute reasons: ~25k slices is a ~20 hour CPU fine-tune against ~2-3 hours on Buda. The loader is retained. Inference-only external validation stays cheap on CPU, so this can be added late without redoing anything."
   },
@@ -50,7 +57,7 @@
     "institutions": 5,
     "modality": "pre-contrast / FLAIR / post-contrast, FLAIR-abnormality masks",
     "format": ".tif, 256x256x3",
-    "retrieved": null,
+    "retrieved": [],
     "archive_sha256": {},
     "channel": "1 pre-contrast, 2 FLAIR (default), 3 post-contrast",
     "modality_note": "Masks are FLAIR abnormality and the cohort is LOW-GRADE glioma, which enhances little on post-gadolinium T1. Training uses channel 2 so the mask matches the sequence it was drawn on. Consequence: E3 (detector applied to Cheng, which is T1CE) measures detection plus source shift plus sequence shift together, and is a lower bound rather than a clean generalisation estimate.",
