@@ -26,11 +26,6 @@ if h ~= sz(1) || w ~= sz(2)
 end
 
 X4 = repmat(reshape(single(X), h, w, 1, n), 1, 1, 3, 1);
-X4 = X4 / 255;
-
-mu  = reshape(single([0.485 0.456 0.406]), 1, 1, 3);
-sig = reshape(single([0.229 0.224 0.225]), 1, 1, 3);
-X4  = (X4 - mu) ./ sig;
 
 A = minibatchpredict(net, X4, ...
         Outputs           = opts.Layer, ...

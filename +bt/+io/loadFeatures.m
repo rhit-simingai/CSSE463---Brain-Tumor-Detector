@@ -12,12 +12,6 @@ if isempty(store) || opts.Reset
     store = containers.Map("KeyType", "char", "ValueType", "any");
 end
 
-key = char(source + "_" + opts.Backbone + "_" + opts.Layer + "_" + opts.Path);
-if store.isKey(key)
-    F = store(key);
-    return
-end
-
 if opts.Path == ""
     p = fullfile(bt.io.dataRoot("cache"), ...
         sprintf("feat_%s_%s_%s.mat", source, opts.Backbone, opts.Layer));
@@ -28,6 +22,21 @@ end
 if ~isfile(p)
     error("bt:io:noFeatures", ...
         "No feature cache at %s. Run s04_cache_features first.", p);
+end
+
+d   = dir(p);
+key = char(p + "|" + string(d.datenum) + "|" + string(d.bytes));
+
+if store.isKey(key)
+    F = store(key);
+    return
+end
+
+stale = store.keys;
+for k = 1:numel(stale)
+    if startsWith(stale{k}, char(p + "|"))
+        remove(store, stale{k});
+    end
 end
 
 S = load(p);

@@ -10,6 +10,9 @@ classdef (Abstract) Model < handle
     end
 
     methods
+        function obj = setValidation(obj, X, y)
+        end
+
         function s = summary(obj)
             s = struct("class", class(obj), "classes", obj.ClassNames, ...
                        "config", obj.Config);
