@@ -1,6 +1,6 @@
 classdef MajorityModel < bt.models.Model
     properties
-        Prior (1,:) double
+        Prior (1,:) double = []
     end
 
     methods
@@ -12,11 +12,17 @@ classdef MajorityModel < bt.models.Model
         end
 
         function obj = fit(obj, X, y)
-            error("bt:models:notImplemented", "MajorityModel.fit -- step 4.");
+            obj.ClassNames = string(categories(y))';
+            c = countcats(y)';
+            obj.Prior = c / sum(c);
         end
 
         function scores = predict(obj, X)
-            error("bt:models:notImplemented", "MajorityModel.predict -- step 4.");
+            if isempty(obj.Prior)
+                error("bt:models:notFitted", "MajorityModel.predict before fit.");
+            end
+            n = size(X, 3);
+            scores = repmat(obj.Prior, n, 1);
         end
     end
 end

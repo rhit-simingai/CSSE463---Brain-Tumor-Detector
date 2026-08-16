@@ -1,1 +1,13 @@
-error("s10 not implemented -- see PART 5 of INSTRUCTIONS.txt");
+clear; clc;
+setup;
+cfg = bt.io.defaultConfig();
+
+fprintf("=== D0 majority baseline ===\n");
+r0 = bt.experiment.runCV(@() bt.models.MajorityModel(), "buda", ...
+    K = cfg.K, NumSeeds = 1, MatchSlices = true, Binarize = true, ...
+    Tag = "d0_majority", Config = cfg);
+
+fprintf("\n=== D1 handcrafted + SVM ===\n");
+r1 = bt.experiment.runCV(@() bt.models.SvmModel(@bt.feat.handcrafted), ...
+    "buda", K = cfg.K, NumSeeds = cfg.numSeeds, MatchSlices = true, ...
+    Binarize = true, Tag = "d1_hog_svm", Config = cfg);
