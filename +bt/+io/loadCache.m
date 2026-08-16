@@ -31,7 +31,10 @@ if store.isKey(key)
     return
 end
 
-remove(store, store.keys);
+old = store.keys;
+if ~isempty(old)
+    remove(store, old);
+end
 
 S = load(p);
 if ~isfield(S, "X")

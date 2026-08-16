@@ -1,4 +1,4 @@
-function [out, bwOut] = cropToBrain(img, bw, opts)
+function [out, bwOut, box] = cropToBrain(img, bw, opts)
 arguments
     img (:,:) double
     bw  (:,:) logical
@@ -6,7 +6,9 @@ arguments
 end
 
 if ~any(bw(:))
-    out = img; bwOut = bw; return
+    out = img; bwOut = bw;
+    box = [1 size(img,1) 1 size(img,2)];
+    return
 end
 
 [r, c] = find(bw);
@@ -16,4 +18,5 @@ c0 = max(min(c) - m, 1);   c1 = min(max(c) + m, size(img,2));
 
 out   = img(r0:r1, c0:c1);
 bwOut = bw(r0:r1, c0:c1);
+box   = [r0 r1 c0 c1];
 end

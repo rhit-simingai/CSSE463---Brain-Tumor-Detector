@@ -72,12 +72,22 @@ if opts.Verbose
     fprintf("\nbest: ks=%.2f C=%.2f  valBalanced %.4f\n", ...
         best.KernelScale, best.BoxConstraint, tbl.valBalanced(1));
     if height(tbl) > 1
-        fprintf("runner-up gap: %.4f\n", tbl.valBalanced(1) - tbl.valBalanced(2));
+        gap = tbl.valBalanced(1) - tbl.valBalanced(2);
+        fprintf("runner-up gap: %.4f", gap);
+        if gap < mean(tbl.valBalancedStd) / sqrt(K)
+            fprintf("   (within fold noise; prefer the simpler setting)");
+        end
+        fprintf("\n");
     end
-    edge = best.KernelScale == min(opts.KernelScale) || ...
-           best.KernelScale == max(opts.KernelScale);
-    if edge
+    if numel(opts.KernelScale) > 1 && ...
+       (best.KernelScale == min(opts.KernelScale) || ...
+        best.KernelScale == max(opts.KernelScale))
         fprintf(2, "WARNING: best KernelScale is at a grid edge; widen the range.\n");
+    end
+    if numel(opts.BoxConstraint) > 1 && ...
+       (best.BoxConstraint == min(opts.BoxConstraint) || ...
+        best.BoxConstraint == max(opts.BoxConstraint))
+        fprintf(2, "WARNING: best BoxConstraint is at a grid edge.\n");
     end
 end
 end
@@ -86,24 +96,22 @@ function [a, b, s] = evalConfig(makeModel, source, ks, bc, K, mS, bZ, sd, cfg)
 accs = zeros(K, 1);
 bals = zeros(K, 1);
 
+hp  = struct("KernelFunction", "rbf", ...
+             "KernelScale", ks, "BoxConstraint", bc);
+probe = makeModel(hp);
+isFeat = isa(probe, "bt.models.FeatureSvmModel");
+
 for f = 1:K
-    [~, ytr, ~, itr] = bt.data.assembleSplit(source, f, "train", ...
+    [Xtr, ytr, ~, itr] = bt.data.assembleSplit(source, f, "train", ...
         K = K, MatchSlices = mS, Binarize = bZ, Seed = sd, Config = cfg);
-    [~, yva, ~, iva] = bt.data.assembleSplit(source, f, "val", ...
+    [Xva, yva, ~, iva] = bt.data.assembleSplit(source, f, "val", ...
         K = K, MatchSlices = mS, Binarize = bZ, Seed = sd, Config = cfg);
 
-    hp  = struct("KernelFunction", "rbf", ...
-                 "KernelScale", ks, "BoxConstraint", bc);
     mdl = makeModel(hp);
-
-    if isa(mdl, "bt.models.FeatureSvmModel")
+    if isFeat
         mdl = fit(mdl, itr.rows, ytr);
         sc  = predict(mdl, iva.rows);
     else
-        [Xtr, ~, ~, ~] = bt.data.assembleSplit(source, f, "train", ...
-            K = K, MatchSlices = mS, Binarize = bZ, Seed = sd, Config = cfg);
-        [Xva, ~, ~, ~] = bt.data.assembleSplit(source, f, "val", ...
-            K = K, MatchSlices = mS, Binarize = bZ, Seed = sd, Config = cfg);
         mdl = fit(mdl, Xtr, ytr);
         sc  = predict(mdl, Xva);
     end

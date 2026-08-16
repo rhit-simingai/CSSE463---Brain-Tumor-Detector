@@ -9,16 +9,18 @@ cfgTyp = cfg; cfgTyp.unfreeze = ["res3" "res4" "res5"];
 
 K = cfg.K;
 d = bt.io.runDir("cascade");
+fprintf("run directory: %s\n", d);
 
-e1   = zeros(K, 3);
-e2   = zeros(K, 2);
-taus = zeros(K, 1);
+e1    = nan(K, 3);
+e2    = nan(K, 2);
+taus  = nan(K, 1);
 calib = cell(K, 1);
+tcRef = strings(1, 0);
 
 chY = []; chD = []; chS = []; chFold = []; chPat = strings(0,1);
 
 for f = 1:K
-    fprintf("\n===== fold %d =====\n", f);
+    fprintf("\n===== fold %d of %d =====\n", f, K);
 
     rng(cfg.seed, "twister");
     [Xtr, ytr] = bt.data.assembleSplit("buda", f, "train", K=K, ...
@@ -50,16 +52,36 @@ for f = 1:K
     e2(f,:) = [Mt.balancedAcc Mt.macroF1];
     fprintf("E2 cheng: balanced %.4f  macroF1 %.4f\n", Mt.balancedAcc, Mt.macroF1);
 
-    casc = bt.models.Cascade(det, typ, cfg.targetSpec);
-    casc = calibrate(casc, Xva, yva);
-    taus(f)  = casc.Tau;
-    calib{f} = casc.Calibration;
-    fprintf("tau %.4f  (val spec %.4f, sens %.4f, score range %.3f-%.3f)\n", ...
-        casc.Tau, casc.Calibration.achievedSpecificity, ...
-        casc.Calibration.achievedSensitivity, ...
-        casc.Calibration.scoreMin, casc.Calibration.scoreMax);
+    if isempty(tcRef)
+        tcRef = typ.ClassNames;
+    elseif ~isequal(tcRef, typ.ClassNames)
+        error("bt:cascade:classDrift", ...
+            "fold %d typer classes [%s] differ from fold 1 [%s].", ...
+            f, strjoin(typ.ClassNames, ","), strjoin(tcRef, ","));
+    end
 
-    [~, dsc, tsc] = predict(casc, Cte);
+    casc = bt.models.Cascade(det, typ, cfg.targetSpec);
+    ok = true;
+    try
+        casc = calibrate(casc, Xva, yva);
+    catch ME
+        fprintf(2, "fold %d calibration failed: %s\n", f, ME.message);
+        ok = false;
+    end
+
+    if ok
+        taus(f)  = casc.Tau;
+        calib{f} = casc.Calibration;
+        fprintf("tau %.4f  (val spec %.4f, sens %.4f, scores %.3f-%.3f)\n", ...
+            casc.Tau, casc.Calibration.achievedSpecificity, ...
+            casc.Calibration.achievedSensitivity, ...
+            casc.Calibration.scoreMin, casc.Calibration.scoreMax);
+        [~, dsc, tsc] = predict(casc, Cte);
+    else
+        dsc = detectorScore(casc, predict(det, Cte));
+        tsc = predict(typ, Cte);
+    end
+
     chY    = [chY;    cte];
     chD    = [chD;    dsc];
     chS    = [chS;    tsc];
@@ -68,23 +90,35 @@ for f = 1:K
 
     save(fullfile(d, sprintf("fold%d.mat", f)), ...
          "det", "typ", "casc", "Md", "Mt", "-v7.3");
+    fprintf("fold %d saved\n", f);
 end
 
-typerClasses = casc.TyperClasses;
-tauPerSlice  = taus(chFold);
-detected     = chD >= tauPerSlice;
+typerClasses = tcRef;
+tc = typerClasses(:);
+[~, ti] = max(chS, [], 2);
+
+valid = ~isnan(taus);
+if ~all(valid)
+    fprintf(2, "\n%d of %d folds failed calibration; using median tau for those.\n", ...
+        nnz(~valid), K);
+    taus(~valid) = median(taus(valid));
+end
+tauPerSlice = taus(chFold);
+detected    = chD >= tauPerSlice;
 
 fprintf("\n========== SUMMARY ==========\n");
 fprintf("E1 buda detector  auc %.4f +/- %.4f   sens@spec %.4f +/- %.4f\n", ...
-    mean(e1(:,1)), std(e1(:,1)), mean(e1(:,2)), std(e1(:,2)));
+    mean(e1(:,1),"omitnan"), std(e1(:,1),"omitnan"), ...
+    mean(e1(:,2),"omitnan"), std(e1(:,2),"omitnan"));
 fprintf("E2 cheng typer    balanced %.4f +/- %.4f   macroF1 %.4f +/- %.4f\n", ...
-    mean(e2(:,1)), std(e2(:,1)), mean(e2(:,2)), std(e2(:,2)));
+    mean(e2(:,1),"omitnan"), std(e2(:,1),"omitnan"), ...
+    mean(e2(:,2),"omitnan"), std(e2(:,2),"omitnan"));
 fprintf("tau %.4f +/- %.4f   (range %.4f - %.4f)\n\n", ...
     mean(taus), std(taus), min(taus), max(taus));
 
 fprintf("E3 cross-source detection sensitivity on Cheng, BY TUMOUR TYPE\n");
-fprintf("   detector trained on Buda low-grade glioma, FLAIR\n");
-fprintf("   each fold gated by ITS OWN tau; sensitivity only\n\n");
+fprintf("   detector trained on Buda low-grade glioma, FLAIR channel\n");
+fprintf("   each fold gated by its own tau; sensitivity only\n\n");
 for c = ["meningioma" "glioma" "pituitary"]
     s = chY == c;
     if ~any(s), continue; end
@@ -92,31 +126,30 @@ for c = ["meningioma" "glioma" "pituitary"]
 end
 fprintf("  %-11s n=%4d   detected %.4f\n\n", "OVERALL", numel(chY), mean(detected));
 
-pred = strings(numel(chY), 1);
-[~, ti] = max(chS, [], 2);
-tc = typerClasses(:);
 pred = tc(ti(:));
 pred(~detected) = "none";
 pred = categorical(pred, bt.data.classNames());
 
 fprintf("E4 end-to-end cascade\n");
-C = confusionmat(chY, pred, ...
-        Order=categorical(bt.data.classNames(), bt.data.classNames()));
+C = confusionmat(categorical(string(chY), bt.data.classNames()), pred, ...
+        Order = categorical(bt.data.classNames(), bt.data.classNames()));
 disp(array2table(C, VariableNames="pred_"+bt.data.classNames(), ...
                     RowNames="true_"+bt.data.classNames()));
-fprintf("full-pipeline accuracy %.4f\n", mean(chY == pred));
+fprintf("full-pipeline accuracy %.4f\n", mean(string(chY) == string(pred)));
 fprintf("  = P(detect) %.4f  x  P(type | detect) %.4f\n\n", ...
-    mean(detected), mean(chY(detected) == pred(detected)));
+    mean(detected), mean(string(chY(detected)) == string(pred(detected))));
 
 fprintf("E4 versus threshold\n");
-for t = [0 0.1:0.1:0.9 mean(taus)]
+sweep = unique([0 0.1:0.1:0.9 0.95 0.99 mean(taus)]);
+swept = nan(numel(sweep), 3);
+for k = 1:numel(sweep)
+    t = sweep(k);
     p = tc(ti(:));
     p(chD < t) = "none";
-    p = categorical(p, bt.data.classNames());
-    fprintf("  tau %.3f   detected %.4f   E4 %.4f\n", ...
-        t, mean(chD >= t), mean(chY == p));
+    swept(k,:) = [t mean(chD >= t) mean(string(chY) == p)];
+    fprintf("  tau %.3f   detected %.4f   E4 %.4f\n", swept(k,1), swept(k,2), swept(k,3));
 end
 
-save(fullfile(d, "cascade.mat"), "e1", "e2", "taus", "calib", ...
+save(fullfile(d, "cascade.mat"), "e1", "e2", "taus", "calib", "swept", ...
      "chY", "chD", "chS", "chFold", "chPat", "typerClasses", "-v7.3");
 fprintf("\nsaved to %s\n", d);
