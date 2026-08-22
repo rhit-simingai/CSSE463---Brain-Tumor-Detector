@@ -1,7 +1,7 @@
 BRAIN-TUMOR-CASCADE
 --------------------------------------------------------------------------------
 
-This is a two-stage brain tumor classification system that is trained on MRI slices. A detector trained on
+This is a two-stage brain tumor classification system that is trained on MRI slices. It features a detector trained on
 one dataset and a typer trained on another, composed only at inference, so that
 neither stage can learn to recognize its data source instead of pathology.
 
