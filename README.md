@@ -1,4 +1,5 @@
 BRAIN-TUMOR-CASCADE
+--------------------------------------------------------------------------------
 
 Two-stage brain tumor classification from MRI slices. A detector trained on
 one dataset and a typer trained on another, composed only at inference, so that
