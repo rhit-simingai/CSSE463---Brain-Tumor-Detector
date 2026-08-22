@@ -7,7 +7,7 @@ neither stage can learn to recognize its data source instead of pathology.
 
 This is a PERSONAL PROJECT and NOT MEDICAL ADVICE. DO NOT USE AS A DIAGNOSTIC TOOL. 
 
-MATLAB R2025a. See SETUP.txt for toolbox and dataset installation.
+Developed and run on MATLAB R2025a. See SETUP.txt for toolbox and dataset installation.
 
     Stage 1   detector   tumor vs none                    trained on Buda
     Stage 2   typer      meningioma / glioma / pituitary   trained on Cheng
